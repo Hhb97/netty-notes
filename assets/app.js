@@ -51,7 +51,7 @@
     { title: '核心机制', ids: ['overview', 'core'] },
     { title: '协议与传输', ids: ['codec', 'transport'] },
     { title: '性能与稳定', ids: ['perf', 'reliability'] },
-    { title: '实战与源码', ids: ['advanced', 'practice'] }
+    { title: '实战与源码', ids: ['practice', 'advanced'] }
   ];
   (function buildTabs() {
     var byId = {}, used = {};

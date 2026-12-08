@@ -237,9 +237,9 @@ write(
    '> [!NOTE] ChannelInitializer 只执行一次\n> 它在 Channel 注册完成后被调用一次，适合装配 Pipeline；不要在这里放连接级状态。'),
  ],
  fig([(25,68,140,46,'Bootstrap','客户端配置','b1'),(195,68,140,46,'connect()','异步握手','b2'),
-      (365,68,140,46,'ChannelFuture','成功/失败','b3'),(535,68,100,46,'ChannelInitializer','装配 Pipeline','b5'),
+      (365,68,140,46,'ChannelFuture','成功/失败','b3'),(525,68,122,46,'ChannelInitializer','装配 Pipeline','b5'),
       (660,68,75,46,'Handler','业务处理','b1')],
-     [(165,91,195,91,'l'),(335,91,365,91,'l'),(505,91,535,91,'l'),(635,91,660,91,'l')],
+     [(165,91,195,91,'l'),(335,91,365,91,'l'),(505,91,525,91,'l'),(647,91,660,91,'l')],
      '图 1：客户端连接链路，选项与初始化各有作用时机',
      head='connect 成功 ≠ 业务可用',
      foot='childOption 才是子连接选项 · 超时显式设置 · local port 是资源'),
@@ -301,7 +301,7 @@ write(
   ('## 三、Epoll 与 NIO',
    '```java\nnew ServerBootstrap().channel(EpollServerSocketChannel.class)\n    .group(new EpollEventLoopGroup());\n```\n\n'
    'Epoll 使用 ET 模式与原生事件，减少系统调用；需要 `netty-transport-native-epoll` 且运行在 Linux。\n\n'
-   '> [!CAUTION] 容器里先验证 native 可用\n> 若 native 库加载失败，Netty 会回退到 NIO；上线前通过日志确认实际使用的 Channel 类型。'),
+   '> [!CAUTION] 容器里先验证 native 可用\n> Netty **不会**自动回退：直接写死 `EpollEventLoopGroup` 而 native 库加载失败时，启动就会抛异常。常见写法是 `Epoll.isAvailable() ? new EpollEventLoopGroup() : new NioEventLoopGroup()`（Channel 类型同理），并在启动日志里打印实际使用的类型，详见 [Native 传输](#/transport/native)。'),
   ('## 四、缓冲区不是越大越好',
    '过大的 socket 缓冲会增加内存占用与排队延迟（bufferbloat）。先用 `ss -tinp` 看实际收发队列，再决定是否调整。\n\n'
    '真正的高吞吐来自：正确的帧大小、批量读写、避免每消息一次 syscall。'),
@@ -318,14 +318,14 @@ write(
    '应用层心跳（如 30 秒）负责快速发现死连接；TCP keepalive 只是兜底。',
    'NAT 与防火墙可能单独维护会话超时，心跳间隔要小于该超时。'],
  ('用 ss 看真实状态', '`ss -tinp` 能看到 rtt、cwnd 与重传；比盲目调 `SO_SNDBUF` 有效得多。')),
- ['只靠 TCP keepalive 做心跳', '容器里以为用了 Epoll 实际回退 NIO', '把 socket 缓冲调到极大',
+ ['只靠 TCP keepalive 做心跳', '用 `Epoll.isAvailable()` 做了兜底，却没打印实际类型，容器里以为用了 Epoll 实际跑的是 NIO', '把 socket 缓冲调到极大',
   '忽略延迟 ACK 造成的 40ms 停顿', '不区分连接超时与业务超时'],
  [('TCP_NODELAY 的作用是什么？',
    '禁用 Nagle 算法，让小包立即发送，降低交互延迟；适合 RPC 与交互式协议。'),
   ('为什么 TCP keepalive 不能替代应用层心跳？',
    '默认探测间隔通常是小时级，无法快速发现死连接；还需考虑 NAT/防火墙会话超时。'),
   ('Epoll 模式使用前要确认什么？',
-   '是否运行在 Linux、native 传输库是否可用、容器里是否成功加载；失败时 Netty 会回退到 NIO。'),
+   '是否运行在 Linux、依赖里是否带了对应平台的 native 包（如 `linux-x86_64` classifier）、容器里是否加载成功（`Epoll.isAvailable()` / `Epoll.unavailabilityCause()`）。Netty 不会自动回退，要么自己按 `isAvailable()` 选择，要么加载失败时启动直接报错。'),
   ('为什么 socket 缓冲不是越大越好？',
    '过大会增加内存占用与排队延迟，形成 bufferbloat；应先用 ss 观察队列与 RTT 再决定。')],
  example=('诊断 40ms 延迟', '''现象：小包 RPC P99 稳定在 40 ms 左右。

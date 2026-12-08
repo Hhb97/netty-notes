@@ -28,12 +28,12 @@ b.option(ChannelOption.SO_BACKLOG, 1024)             // 父 Channel：accept 队
 <rect class="b1" x="25" y="68" width="140" height="46" rx="9"/>
 <rect class="b2" x="195" y="68" width="140" height="46" rx="9"/>
 <rect class="b3" x="365" y="68" width="140" height="46" rx="9"/>
-<rect class="b5" x="535" y="68" width="100" height="46" rx="9"/>
+<rect class="b5" x="525" y="68" width="122" height="46" rx="9"/>
 <rect class="b1" x="660" y="68" width="75" height="46" rx="9"/>
 <line class="l" x1="165" y1="91" x2="195" y2="91" marker-end="url(#arr)"/>
 <line class="l" x1="335" y1="91" x2="365" y2="91" marker-end="url(#arr)"/>
-<line class="l" x1="505" y1="91" x2="535" y2="91" marker-end="url(#arr)"/>
-<line class="l" x1="635" y1="91" x2="660" y2="91" marker-end="url(#arr)"/>
+<line class="l" x1="505" y1="91" x2="525" y2="91" marker-end="url(#arr)"/>
+<line class="l" x1="647" y1="91" x2="660" y2="91" marker-end="url(#arr)"/>
 <text class="ts" x="95" y="82" text-anchor="middle" dominant-baseline="middle">Bootstrap</text>
 <text class="ts" x="95" y="101" text-anchor="middle" dominant-baseline="middle">客户端配置</text>
 <text class="ts" x="265" y="82" text-anchor="middle" dominant-baseline="middle">connect()</text>
