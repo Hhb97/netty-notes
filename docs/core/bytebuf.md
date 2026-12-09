@@ -15,7 +15,7 @@ summary: 两个指针切出四个区、派生缓冲共享的到底是什么、re
 
 > [!NOTE] 分工
 > 本页讲**单个 ByteBuf 的语义**：指针、派生、引用计数、泄漏定位。
-> 池化分配器的内部结构（Arena / Chunk / Page）、直接内存参数与碎片问题，见 [内存与泄漏排查](#/perf/memory)；跨 Handler 传递时的所有权约定，见 [Handler 生命周期](#/core/handler-lifecycle)。
+> 池化分配器的内部结构（Arena / Chunk / Page）、直接内存参数与碎片问题，见 [内存池、泄漏检测与直接内存](#/perf/memory)；跨 Handler 传递时的所有权约定，见 [Handler 生命周期](#/core/handler-lifecycle)。
 
 ## 一、两个指针，四个区
 
