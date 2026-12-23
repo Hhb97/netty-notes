@@ -203,7 +203,12 @@
   }
 
   /* ================= 自测题掌握度（本地存储，1/3/7/14/30 天复习） ================= */
-  var PROGRESS_KEY = 'agent-notes-progress-v1';
+  var PROGRESS_KEY = 'netty-notes-progress-v1';
+  // 早期多个笔记站共用这个 key（同一域名下 localStorage 是共享的），进度会串站。
+  // 现在各站独立；旧 key 只读不删，留作备份，其他站也要从里面取自己的记录。
+  var LEGACY_KEY = 'agent-notes-progress-v1';
+  // 与其他站同名、但本站题数更少的页面：超出题数的旧记录一定不是本站的
+  var LEGACY_LIMIT = {};
   var INTERVALS = [1, 3, 7, 14, 30];
   var LEVEL_TEXT = ['生疏', '在学', '已掌握'];
   var progress = {};
@@ -211,8 +216,23 @@
   function loadProgress() {
     try {
       var raw = localStorage.getItem(PROGRESS_KEY);
-      progress = raw ? JSON.parse(raw) || {} : {};
+      if (raw === null) { migrateLegacy(); return; }
+      progress = JSON.parse(raw) || {};
     } catch (e) { progress = {}; }
+  }
+  // 只在本站还没有自己的进度时执行一次：从旧 key 里挑出属于本站页面的记录
+  function migrateLegacy() {
+    var raw = localStorage.getItem(LEGACY_KEY);
+    if (raw === null) return;
+    var old = JSON.parse(raw) || {}, mine = {};
+    Object.keys(old).forEach(function (qid) {
+      var k = qid.lastIndexOf('-'), path = qid.slice(0, k), n = Number(qid.slice(k + 1));
+      if (!old[qid] || !byPath[path]) return;
+      if (LEGACY_LIMIT[path] && n > LEGACY_LIMIT[path]) return;
+      mine[qid] = old[qid];
+    });
+    progress = mine;
+    saveProgress();
   }
   function saveProgress() {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) { /* 隐私模式下忽略 */ }
