@@ -470,6 +470,10 @@ svg.dg .la { stroke: var(--accent); stroke-width: 1.8; }
 .hero .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .hero h1 { font-size: 40px; line-height: 1.18; margin: 8px 0 14px; letter-spacing: -.03em; }
 .hero p { font-size: 17px; color: var(--text-2); margin: 0 0 22px; max-width: 640px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.hero-actions .btn { padding: 9px 18px; border-radius: 10px; border: 1px solid var(--accent); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--accent); }
+.hero-actions .btn-primary { background: var(--accent); color: var(--bg); }
+.hero-actions .btn:hover { opacity: .88; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 8px 0 34px; }
 .stat { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .stat b { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
